@@ -27,7 +27,7 @@ from src.services.validators import ValidationError, current_period_key
 st.set_page_config(
     page_title="Personal Finance Manager",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 WORKSPACE_PAGES = [
@@ -40,6 +40,19 @@ WORKSPACE_PAGES = [
 
 CUSTOM_CSS = """
 <style>
+html, body, [data-testid="stAppViewContainer"] {
+    overflow-x: hidden;
+}
+.main .block-container,
+[data-testid="stMainBlockContainer"] {
+    max-width: 1360px;
+    width: 100%;
+    box-sizing: border-box;
+}
+.st-key-auth_card_box {
+    width: min(100%, 440px);
+    margin: 1.5rem auto;
+}
 [data-testid="stMetric"] {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -53,13 +66,13 @@ CUSTOM_CSS = """
     color: #475569;
 }
 [data-testid="stMetricValue"] {
-    font-size: 1.45rem;
+    font-size: clamp(1.15rem, 2.1vw, 1.5rem);
     font-weight: 700;
     color: #0f172a;
     white-space: nowrap;
 }
 [data-testid="stMetricDelta"] {
-    font-size: 0.8rem;
+    font-size: clamp(0.75rem, 1.1vw, 0.85rem);
 }
 .budget-card {
     background-color: #ffffff;
@@ -67,6 +80,8 @@ CUSTOM_CSS = """
     border-radius: 8px;
     padding: 0.75rem 1rem;
     margin-bottom: 0.6rem;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 .budget-row-head {
     display: flex;
@@ -80,6 +95,7 @@ CUSTOM_CSS = """
     font-size: 0.92rem;
     color: #0f172a;
     font-weight: 500;
+    overflow-wrap: anywhere;
 }
 .budget-badge {
     display: inline-block;
@@ -89,6 +105,7 @@ CUSTOM_CSS = """
     font-weight: 700;
     letter-spacing: 0.03em;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 .badge-ok {
     background-color: #ecfdf5;
@@ -122,17 +139,66 @@ CUSTOM_CSS = """
     border-radius: 999px;
 }
 .auth-card-header {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+    text-align: center;
 }
 .auth-card-header h2 {
     margin: 0;
-    font-size: 1.6rem;
+    font-size: 1.55rem;
     color: #0f172a;
 }
 .auth-card-header p {
     margin: 0.25rem 0 0 0;
     color: #64748b;
     font-size: 0.92rem;
+}
+[data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"],
+[data-testid="stDataFrame"] {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+}
+@media (max-width: 1024px) {
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+        padding: 1.25rem 1rem 2.5rem 1rem;
+    }
+    [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap !important;
+        gap: 0.75rem !important;
+    }
+    [data-testid="column"],
+    [data-testid="stColumn"] {
+        flex: 1 1 calc(50% - 0.75rem) !important;
+        min-width: calc(50% - 0.75rem) !important;
+    }
+}
+@media (max-width: 640px) {
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+        padding: 0.9rem 0.75rem 2rem 0.75rem;
+    }
+    [data-testid="column"],
+    [data-testid="stColumn"] {
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        width: 100% !important;
+    }
+    .stButton > button,
+    .stDownloadButton > button,
+    [data-testid="stFormSubmitButton"] > button,
+    [data-baseweb="input"] input,
+    [data-baseweb="select"] > div,
+    [data-testid="stDateInput"] input,
+    [data-testid="stNumberInput"] input,
+    [data-baseweb="tab"] {
+        min-height: 44px;
+    }
+    .budget-row-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
 }
 </style>
 """
@@ -239,8 +305,7 @@ def _render_budget_status_row(budget: dict[str, Any]) -> None:
 
 
 def render_auth_page() -> None:
-    _, center_col, _ = st.columns([1, 1.8, 1])
-    with center_col:
+    with st.container(key="auth_card_box"):
         st.markdown(
             """
             <div class="auth-card-header">
