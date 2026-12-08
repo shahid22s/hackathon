@@ -69,18 +69,27 @@ html, body,
     background-color: #FFFFFF;
     border-right: 1px solid #CBD5E1;
 }
-[data-testid="stSidebar"] * {
-    color: #0F172A;
-}
 .main .block-container,
 [data-testid="stMainBlockContainer"] {
-    max-width: 1360px;
+    max-width: min(1360px, 100%);
     width: 100%;
+    padding-left: clamp(1rem, 2.5vw, 2.5rem);
+    padding-right: clamp(1rem, 2.5vw, 2.5rem);
     box-sizing: border-box;
     color: #0F172A;
 }
-h1, h2, h3, h4, p, label, span, div {
-    color: #0F172A;
+/* Prevent flex/grid children from overflowing and clipping at the right edge */
+[data-testid="stHorizontalBlock"],
+[data-testid="column"],
+[data-testid="stColumn"],
+[data-testid="stVerticalBlock"],
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stForm"],
+[data-testid="stExpander"],
+[data-testid="element-container"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
 }
 [data-testid="stCaptionContainer"],
 [data-testid="stCaptionContainer"] p,
@@ -92,6 +101,7 @@ small {
 .st-key-auth_card_box {
     width: min(100%, 440px);
     margin: 1.5rem auto;
+    box-sizing: border-box;
 }
 [data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #FFFFFF;
@@ -104,6 +114,9 @@ small {
     border-radius: 10px;
     padding: 0.9rem 1rem;
     box-shadow: none;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 [data-testid="stMetricLabel"],
 [data-testid="stMetricLabel"] p {
@@ -112,14 +125,94 @@ small {
     color: #334155 !important;
 }
 [data-testid="stMetricValue"] {
-    font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
     font-weight: 700;
     color: #0F172A !important;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 [data-testid="stMetricDelta"] {
     font-size: clamp(0.78rem, 1.1vw, 0.875rem);
     color: #334155 !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* High-contrast primary and secondary buttons */
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"],
+button[kind="primary"],
+button[kind="primaryFormSubmit"] {
+    background-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #1D4ED8 !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+}
+[data-testid="stBaseButton-primary"] *,
+[data-testid="stBaseButton-primaryFormSubmit"] *,
+button[kind="primary"] *,
+button[kind="primaryFormSubmit"] * {
+    color: #FFFFFF !important;
+}
+[data-testid="stBaseButton-primary"]:hover:not(:disabled),
+[data-testid="stBaseButton-primaryFormSubmit"]:hover:not(:disabled),
+button[kind="primary"]:hover:not(:disabled),
+button[kind="primaryFormSubmit"]:hover:not(:disabled) {
+    background-color: #1E40AF !important;
+    border-color: #1E40AF !important;
+}
+[data-testid="stBaseButton-primary"]:disabled,
+[data-testid="stBaseButton-primaryFormSubmit"]:disabled,
+button[kind="primary"]:disabled,
+button[kind="primaryFormSubmit"]:disabled {
+    background-color: #E2E8F0 !important;
+    border-color: #CBD5E1 !important;
+    color: #475569 !important;
+    opacity: 1 !important;
+}
+[data-testid="stBaseButton-primary"]:disabled *,
+[data-testid="stBaseButton-primaryFormSubmit"]:disabled *,
+button[kind="primary"]:disabled *,
+button[kind="primaryFormSubmit"]:disabled * {
+    color: #475569 !important;
+}
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-secondaryFormSubmit"],
+button[kind="secondary"],
+button[kind="secondaryFormSubmit"] {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+}
+[data-testid="stBaseButton-secondary"] *,
+[data-testid="stBaseButton-secondaryFormSubmit"] *,
+button[kind="secondary"] *,
+button[kind="secondaryFormSubmit"] * {
+    color: #0F172A !important;
+}
+[data-testid="stBaseButton-secondary"]:hover:not(:disabled),
+[data-testid="stBaseButton-secondaryFormSubmit"]:hover:not(:disabled),
+button[kind="secondary"]:hover:not(:disabled),
+button[kind="secondaryFormSubmit"]:hover:not(:disabled) {
+    background-color: #F1F5F9 !important;
+    border-color: #94A3B8 !important;
+}
+[data-testid="stBaseButton-secondary"]:disabled,
+[data-testid="stBaseButton-secondaryFormSubmit"]:disabled,
+button[kind="secondary"]:disabled,
+button[kind="secondaryFormSubmit"]:disabled {
+    background-color: #F8FAFC !important;
+    border-color: #E2E8F0 !important;
+    color: #64748B !important;
+    opacity: 1 !important;
+}
+[data-testid="stBaseButton-secondary"]:disabled *,
+[data-testid="stBaseButton-secondaryFormSubmit"]:disabled *,
+button[kind="secondary"]:disabled *,
+button[kind="secondaryFormSubmit"]:disabled * {
+    color: #64748B !important;
 }
 .budget-card {
     background-color: #FFFFFF;
@@ -200,7 +293,7 @@ small {
     font-size: 0.95rem;
     line-height: 1.5;
 }
-/* Enforce >=16px input text and >=44px touch targets across all viewports */
+/* Enforce >=16px input text, >=44px touch targets, and prevent input clipping */
 input,
 textarea,
 select,
@@ -212,6 +305,14 @@ select,
     font-size: 16px !important;
     line-height: 1.5 !important;
     color: #0F172A !important;
+    min-width: 0 !important;
+}
+[data-baseweb="input"],
+[data-baseweb="select"],
+[data-testid="stNumberInput"],
+[data-testid="stDateInput"] {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
 }
 .stButton > button,
 .stDownloadButton > button,
@@ -231,12 +332,15 @@ select,
     display: flex;
     align-items: center;
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 [data-baseweb="input"] > div,
 [data-baseweb="select"] > div,
 [data-testid="stExpander"] details {
     background-color: #FFFFFF;
     border-color: #CBD5E1 !important;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 /* Explicit keyboard focus-visible indicators */
 button:focus-visible,
@@ -1047,7 +1151,7 @@ def render_recurring_page() -> None:
 
     for r in rules:
         with st.container(border=True):
-            c1, c2, c3, c4 = st.columns([2.6, 1.8, 0.9, 1.3])
+            c1, c2, c3, c4 = st.columns([2.5, 1.8, 1.1, 1.4])
             state_label = "Active" if r["is_active"] else "Paused"
             c1.markdown(
                 f"**{r['title']}** — {r['category_name']} ({r['tx_type'].title()}) • **{state_label}**"
