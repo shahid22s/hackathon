@@ -204,3 +204,7 @@ def test_persisted_monthly_and_weekly_budgets_with_live_transactions() -> None:
     )
     assert weekly_b["status"] == "UNALLOCATED"
     assert weekly_b["utilization_pct"] == 0.0
+
+
+def test_deliberate_ci_failure() -> None:
+    assert False, "Deliberate CI failure evidence"
